@@ -33,6 +33,16 @@ class Service(models.Model):
     def __str__(self):
         return self.title
 
+    @property
+    def duration_label(self):
+        hours, minutes = divmod(self.duration_minutes, 60)
+        parts = []
+        if hours:
+            parts.append(f"{hours} hr")
+        if minutes:
+            parts.append(f"{minutes} min")
+        return " ".join(parts)
+
 
 class Booking(models.Model):
     class Status(models.TextChoices):

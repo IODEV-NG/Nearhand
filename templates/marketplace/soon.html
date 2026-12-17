@@ -1,10 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} · NearHand{% endblock %}
 {% block content %}
-<div class="empty">
-  <div class="bubble">{% include "marketplace/_icon.html" with name=icon %}</div>
-  <h1>{{ title }}</h1>
-  <p>Coming soon.</p>
-  <a class="btn" href="{% url 'home' %}">Explore services</a>
-</div>
+<section class="soon-state" data-reveal>
+  <div class="soon-art" aria-hidden="true">
+    <span class="soon-icon">{% include "marketplace/_icon.html" with name=icon %}</span>
+  </div>
+  <p class="eyebrow"><span class="eyebrow-dot"></span>Coming soon</p>
+  {% if icon == "heart" %}
+    <h1>Keep your shortlist in one place</h1>
+    <p class="lede">Saved services is on its way. Soon you will be able to bookmark local providers and come back to them when you are ready.</p>
+  {% else %}
+    <h1>Stay in the loop</h1>
+    <p class="lede">Booking updates and provider replies will show up here, so you never miss a confirmation or a change of plan.</p>
+  {% endif %}
+  <div class="soon-actions">
+    <a class="btn" href="{% url 'home' %}">Explore services {% include "marketplace/_icon.html" with name="arrow-right" %}</a>
+    <a class="btn ghost" href="{% url 'dashboard' %}">View bookings</a>
+  </div>
+</section>
 {% endblock %}

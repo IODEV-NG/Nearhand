@@ -1,54 +1,118 @@
 {% extends "base.html" %}
-{% load humanize %}
-{% load static %}
+{% load static humanize %}
 {% block title %}{{ service.title }} · NearHand{% endblock %}
 {% block body_class %}detail-page{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'home' %}">← All services</a>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{% url 'home' %}">{% include "marketplace/_icon.html" with name="arrow-left" %}Explore services</a>
+  <span class="crumb-sep">/</span>
+  <span>{{ service.get_category_display }}</span>
+</nav>
+
 <div class="detail">
-  <article>
-    <div class="art hero {{ service.category }}">
-      {% include "marketplace/_icon.html" with name=service.category %}
-      <span class="badge">{{ service.get_category_display }}</span>
+  <article class="detail-main">
+    <div class="photo hero cat-{{ service.category }}" data-reveal>
+      <span class="photo-badge">{{ service.get_category_display }}</span>
+      <span class="photo-icon">{% include "marketplace/_icon.html" with name=service.category %}</span>
+      <span class="hero-word" aria-hidden="true">{{ service.get_category_display }}</span>
     </div>
-    <h1>{{ service.title }}</h1>
-    <p class="muted">{{ service.city }} · By {{ service.provider.username }}</p>
-    <div class="facts">
-      <div><small>Price</small><strong>₦{{ service.price|intcomma }}</strong></div>
-      <div><small>Duration</small><strong>{{ service.duration_minutes }} min</strong></div>
-      <div><small>Hours</small><strong>8am–6pm</strong></div>
-    </div>
-    <h2>About</h2>
-    <p>{{ service.description|linebreaksbr }}</p>
+
+    <header class="detail-heading" data-reveal>
+      <h1>{{ service.title }}</h1>
+      <div class="provider-line">
+        <div class="provider-profile">
+          <span class="avatar">{{ service.provider.username|first|upper }}</span>
+          <div><span>Offered by</span><strong>{{ service.provider.username }}</strong></div>
+        </div>
+        <span class="meta-dot"></span>
+        <span class="provider-location">{% include "marketplace/_icon.html" with name="pin" %}{{ service.city }}</span>
+      </div>
+    </header>
+
+    <dl class="facts" data-reveal>
+      <div><dt>Price</dt><dd>₦{{ service.price|intcomma }}</dd></div>
+      <div><dt>Duration</dt><dd>{{ service.duration_label }}</dd></div>
+      <div><dt>Open</dt><dd>8am–6pm</dd></div>
+    </dl>
+
+    <section class="about-card" data-reveal>
+      <p class="section-kicker">Details</p>
+      <h2>About this service</h2>
+      <div class="prose">{{ service.description|linebreaksbr }}</div>
+    </section>
+
+    <section class="how-it-works" data-reveal>
+      <p class="section-kicker">How it works</p>
+      <h2>Simple from request to door</h2>
+      <ol class="steps">
+        <li><span>01</span><div><strong>Pick a time</strong><p>Choose a date and free slot that works for you.</p></div></li>
+        <li><span>02</span><div><strong>Send a request</strong><p>The provider reviews and confirms your booking.</p></div></li>
+        <li><span>03</span><div><strong>Manage it in Bookings</strong><p>See updates or cancel before the appointment.</p></div></li>
+      </ol>
+    </section>
   </article>
 
-  <aside class="panel" id="book">
-    <h2>Book this service</h2>
+  <aside class="panel" id="book" data-reveal>
+    <div class="panel-head">
+      <div>
+        <p class="section-kicker">Book a visit</p>
+        <h2>Reserve your time</h2>
+      </div>
+      <p class="panel-price">₦{{ service.price|intcomma }}<small>{{ service.duration_label }}</small></p>
+    </div>
+    <div class="panel-rule"></div>
+
     {% if user.is_provider %}
-      <p class="notice">Log in with a customer account to book.</p>
+      <div class="panel-state">
+        <span class="state-icon">{% include "marketplace/_icon.html" with name="user" %}</span>
+        <h3>Switch to a customer account</h3>
+        <p>Provider accounts can manage listings, but bookings need a customer account.</p>
+        <a class="btn ghost block" href="{% url 'dashboard' %}">Go to your dashboard</a>
+      </div>
     {% elif user.is_authenticated %}
-      <form class="stack" method="post" id="booking" data-slots="{% url 'slots' service.pk %}">
-        {% csrf_token %}{{ form.non_field_errors }}
-        <label for="{{ form.date.id_for_label }}">Date</label>
-        <div class="days" id="days"></div>
-        {{ form.date }}{{ form.date.errors }}
-        <label for="{{ form.time.id_for_label }}">Time</label>
-        <div class="times" id="times"></div>
-        {{ form.time }}{{ form.time.errors }}
-        <p id="slot-status" class="muted" role="status"></p>
-        <label for="{{ form.address.id_for_label }}">Address</label>
-        {{ form.address }}{{ form.address.errors }}
-        <label for="{{ form.note.id_for_label }}">Note (optional)</label>
-        {{ form.note }}{{ form.note.errors }}
-        <button class="btn block">Send request</button>
+      <form class="booking-form" method="post" id="booking" data-slots="{% url 'slots' service.pk %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-group">
+          <div class="label-row">
+            <label for="{{ form.date.id_for_label }}">Pick a day</label>
+            <span>Next 14 days</span>
+          </div>
+          <div class="days" id="days"></div>
+          <label class="native-date-label" for="{{ form.date.id_for_label }}">Or jump to a date</label>
+          {{ form.date }}{{ form.date.errors }}
+        </div>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="{{ form.time.id_for_label }}">Available times</label>
+            <span id="slot-status" class="slot-status" role="status"></span>
+          </div>
+          <div class="times" id="times"></div>
+          {{ form.time }}{{ form.time.errors }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.address.id_for_label }}">Service address</label>
+          {{ form.address }}{{ form.address.errors }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.note.id_for_label }}">Note for the provider <span class="optional">Optional</span></label>
+          {{ form.note }}{{ form.note.errors }}
+        </div>
+        <button class="btn block" type="submit">Send request {% include "marketplace/_icon.html" with name="arrow-right" %}</button>
       </form>
+      <p class="panel-footnote">{% include "marketplace/_icon.html" with name="check" %}<span>No payment is taken here. The provider confirms your request first.</span></p>
       <script src="{% static 'booking.js' %}"></script>
     {% else %}
-      <p class="muted">Log in to pick a date and time.</p>
-      <a class="btn block" href="{% url 'login' %}?next={{ request.path }}">Log in to book</a>
+      <div class="panel-state">
+        <span class="state-icon">{% include "marketplace/_icon.html" with name="calendar" %}</span>
+        <h3>Log in to pick a time</h3>
+        <p>Choose a free date and time, then send your request to {{ service.provider.username }}.</p>
+        <a class="btn block" href="{% url 'login' %}?next={{ request.path }}">Log in to book {% include "marketplace/_icon.html" with name="arrow-right" %}</a>
+      </div>
     {% endif %}
   </aside>
 </div>
+
 {% if not user.is_provider %}
   <div class="bookbar">
     <div><small>Price</small><strong>₦{{ service.price|intcomma }}</strong></div>

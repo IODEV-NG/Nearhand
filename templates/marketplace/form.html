@@ -1,5 +1,26 @@
 {% extends "base.html" %}
+{% block title %}{{ title }} · NearHand{% endblock %}
+{% block body_class %}{% if title == "Create your account" %}auth-page{% endif %}{% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
-<form class="stack" method="post">{% csrf_token %}{{ form.as_p }}<button>Save</button></form>
+<div class="form-page{% if title == "Create your account" %} form-page-narrow{% endif %}">
+  <div class="form-intro" data-reveal>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>{% if title == "Create your account" %}Join NearHand{% elif title == "Add a service" or title == "Edit service" %}Provider tools{% else %}Your account{% endif %}</p>
+    <h1>{{ title }}</h1>
+    <p class="lede">{% if title == "Create your account" %}Book trusted local help, or create a provider profile to offer your own services.{% elif title == "Add a service" %}Tell customers what you do, where you work and what it costs.{% elif title == "Edit service" %}Update the details customers see before they book.{% else %}Keep your details up to date.{% endif %}</p>
+  </div>
+  <div class="form-card" data-reveal>
+    <form class="form-stack" method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}{% include "marketplace/_field.html" %}{% endfor %}
+      <div class="form-actions">
+        <button class="btn" type="submit">{% if title == "Create your account" %}Create account{% elif title == "Edit service" %}Save changes{% else %}Save service{% endif %}</button>
+        <a class="btn ghost" href="{% if title == "Create your account" %}{% url 'home' %}{% else %}{% url 'dashboard' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+    {% if title == "Create your account" %}
+      <p class="form-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

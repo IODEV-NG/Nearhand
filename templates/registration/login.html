@@ -1,5 +1,22 @@
 {% extends "base.html" %}
+{% block title %}Log in · NearHand{% endblock %}
+{% block body_class %}auth-page{% endblock %}
 {% block content %}
-<h1>Log in</h1>
-<form class="stack" method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Log in</button></form>
+<div class="form-page form-page-narrow">
+  <div class="form-intro" data-reveal>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>Welcome back</p>
+    <h1>Log in to NearHand</h1>
+    <p class="lede">Pick up where you left off with your bookings, saved services and provider requests.</p>
+  </div>
+  <div class="form-card" data-reveal>
+    <form class="form-stack" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}{% include "marketplace/_field.html" %}{% endfor %}
+      <button class="btn block" type="submit">Log in {% include "marketplace/_icon.html" with name="arrow-right" %}</button>
+    </form>
+    <p class="form-switch">New to NearHand? <a href="{% url 'signup' %}">Create an account</a></p>
+  </div>
+</div>
 {% endblock %}

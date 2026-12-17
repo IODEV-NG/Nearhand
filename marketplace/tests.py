@@ -49,6 +49,13 @@ class BookingTests(TestCase):
         self.assertRedirects(response, reverse("dashboard"))
         self.assertEqual(Booking.objects.count(), 1)
 
+    def test_service_detail_page_renders(self):
+        self.client.force_login(self.customer)
+        response = self.client.get(reverse("service_detail", args=[self.service.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<h1>Cleaning</h1>", html=True)
+        self.assertContains(response, "booking.js")
+
     def test_only_the_provider_can_accept(self):
         booking = self.book(time(10, 0))
         url = reverse("booking_action", args=[booking.pk, "accept"])

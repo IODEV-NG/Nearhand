@@ -1,39 +1,111 @@
 {% extends "base.html" %}
+{% load humanize %}
+{% block title %}{% if user.is_provider %}Provider dashboard{% else %}Your bookings{% endif %} · NearHand{% endblock %}
 {% block content %}
+<header class="page-head" data-reveal>
+  <div>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>{% if user.is_provider %}Provider workspace{% else %}Your schedule{% endif %}</p>
+    <h1>{% if user.is_provider %}Your services{% else %}Your bookings{% endif %}</h1>
+    <p class="lede">{% if user.is_provider %}Manage your listings and respond to customer requests in one place.{% else %}Track requests, confirmations, and completed visits.{% endif %}</p>
+  </div>
+  {% if user.is_provider %}
+    <a class="btn" href="{% url 'service_new' %}">{% include "marketplace/_icon.html" with name="plus" %}Add a service</a>
+  {% else %}
+    <a class="btn ghost" href="{% url 'home' %}">{% include "marketplace/_icon.html" with name="search" %}Find a service</a>
+  {% endif %}
+</header>
+
 {% if user.is_provider %}
-  <h1>Your services</h1>
-  <p><a class="button" href="{% url 'service_new' %}">Add a service</a></p>
-  <ul>
-    {% for service in services %}
-      <li>{{ service.title }}{% if not service.is_active %} (hidden){% endif %} · <a href="{% url 'service_edit' service.pk %}">Edit</a></li>
-    {% empty %}<li>No services yet.</li>{% endfor %}
-  </ul>
-  <h2>Booking requests</h2>
-{% else %}
-  <h1>Your bookings</h1>
-{% endif %}
-{% for b in bookings %}
-  <article class="card">
-    <h3>{{ b.service.title }} <span class="status {{ b.status }}">{{ b.get_status_display }}</span></h3>
-    <p>{{ b.start|date:"D j M, H:i" }} · {{ b.address }}</p>
-    <p>{% if user.is_provider %}Customer: {{ b.customer.username }}{% else %}Provider: {{ b.service.provider.username }}{% endif %}</p>
-    {% if b.note %}<p>{{ b.note }}</p>{% endif %}
-    <div class="actions">
-      {% if user.is_provider %}
-        {% if b.status == "pending" %}
-          <form method="post" action="{% url 'booking_action' b.pk 'accept' %}">{% csrf_token %}<button>Accept</button></form>
-          <form method="post" action="{% url 'booking_action' b.pk 'decline' %}">{% csrf_token %}<button class="secondary">Decline</button></form>
-        {% elif b.status == "accepted" and b.end <= now %}
-          <form method="post" action="{% url 'booking_action' b.pk 'complete' %}">{% csrf_token %}<button>Mark completed</button></form>
-        {% endif %}
-      {% elif b.start > now %}
-        {% if b.status == "pending" or b.status == "accepted" %}
-          <form method="post" action="{% url 'booking_action' b.pk 'cancel' %}">{% csrf_token %}<button class="secondary">Cancel</button></form>
-        {% endif %}
-      {% endif %}
+  <section class="dashboard-section" aria-labelledby="services-title">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="section-kicker">Listings</p>
+        <h2 id="services-title">Services you offer</h2>
+      </div>
+      <span class="section-count">{{ services|length }} listing{{ services|length|pluralize }}</span>
     </div>
-  </article>
-{% empty %}
-  <p>No bookings yet.</p>
-{% endfor %}
+    <div class="service-list">
+      {% for service in services %}
+        <article class="service-row" data-reveal>
+          <div class="mini-photo cat-{{ service.category }}">{% include "marketplace/_icon.html" with name=service.category %}</div>
+          <div class="service-row-copy">
+            <h3>{{ service.title }}</h3>
+            <p>
+              <span>{% include "marketplace/_icon.html" with name="pin" %}{{ service.city }}</span>
+              <span class="meta-dot"></span>
+              <span>{% include "marketplace/_icon.html" with name="clock" %}{{ service.duration_label }}</span>
+              <span class="meta-dot"></span>
+              <span>₦{{ service.price|intcomma }}</span>
+            </p>
+          </div>
+          {% if not service.is_active %}<span class="status">Hidden</span>{% endif %}
+          <a class="btn ghost small" href="{% url 'service_edit' service.pk %}">Edit</a>
+        </article>
+      {% empty %}
+        <div class="empty-panel" data-reveal>
+          <span class="empty-icon">{% include "marketplace/_icon.html" with name="plus" %}</span>
+          <h3>Add your first service</h3>
+          <p>Set your price, availability and the kind of help you offer so customers can find you.</p>
+          <a class="btn" href="{% url 'service_new' %}">Create a listing</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section class="dashboard-section" aria-labelledby="bookings-title">
+  <div class="section-head" data-reveal>
+    <div>
+      <p class="section-kicker">{% if user.is_provider %}Requests{% else %}Overview{% endif %}</p>
+      <h2 id="bookings-title">{% if user.is_provider %}Booking requests{% else %}Upcoming &amp; past visits{% endif %}</h2>
+    </div>
+    <span class="section-count">{{ bookings|length }} booking{{ bookings|length|pluralize }}</span>
+  </div>
+  <div class="booking-list">
+    {% for b in bookings %}
+      <article class="card booking-card" data-reveal>
+        <div class="booking-card-top">
+          <div class="mini-photo cat-{{ b.service.category }}">{% include "marketplace/_icon.html" with name=b.service.category %}</div>
+          <div>
+            <h3>{{ b.service.title }}</h3>
+            <p class="booking-meta">
+              <span>{% include "marketplace/_icon.html" with name="calendar" %}{{ b.start|date:"D j M, H:i" }}</span>
+              <span>{% include "marketplace/_icon.html" with name="pin" %}{{ b.address }}</span>
+            </p>
+          </div>
+          <span class="status {{ b.status }}">{{ b.get_status_display }}</span>
+        </div>
+        <div class="booking-details">
+          <span>{% if user.is_provider %}Customer: <strong>{{ b.customer.username }}</strong>{% else %}Provider: <strong>{{ b.service.provider.username }}</strong>{% endif %}</span>
+          {% if b.note %}<p class="booking-note">{{ b.note }}</p>{% endif %}
+        </div>
+        <div class="actions">
+          {% if user.is_provider %}
+            {% if b.status == "pending" %}
+              <form method="post" action="{% url 'booking_action' b.pk 'accept' %}">{% csrf_token %}<button class="btn small">Accept</button></form>
+              <form method="post" action="{% url 'booking_action' b.pk 'decline' %}">{% csrf_token %}<button class="btn ghost small">Decline</button></form>
+            {% elif b.status == "accepted" and b.end <= now %}
+              <form method="post" action="{% url 'booking_action' b.pk 'complete' %}">{% csrf_token %}<button class="btn small">Mark completed</button></form>
+            {% endif %}
+          {% elif b.start > now %}
+            {% if b.status == "pending" or b.status == "accepted" %}
+              <form method="post" action="{% url 'booking_action' b.pk 'cancel' %}">{% csrf_token %}<button class="btn ghost small">Cancel booking</button></form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-panel" data-reveal>
+        <span class="empty-icon">{% include "marketplace/_icon.html" with name="calendar" %}</span>
+        <h3>{% if user.is_provider %}No requests yet{% else %}No bookings yet{% endif %}</h3>
+        <p>{% if user.is_provider %}When a customer books one of your services, the request will appear here.{% else %}Find a local service you like and send your first booking request.{% endif %}</p>
+        {% if user.is_provider %}
+          <a class="btn ghost" href="{% url 'service_new' %}">Add a service</a>
+        {% else %}
+          <a class="btn" href="{% url 'home' %}">Explore services</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

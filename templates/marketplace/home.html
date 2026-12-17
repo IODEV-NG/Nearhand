@@ -1,41 +1,141 @@
 {% extends "base.html" %}
 {% load humanize %}
+{% block title %}NearHand — good help, close by{% endblock %}
 {% block content %}
-<section class="intro">
-  <h1>Good help,<br><em>close to home.</em></h1>
-  <p>Book trusted local services in a few taps.</p>
+<section class="hero">
+  <div class="hero-copy" data-reveal>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>Local services, made simple</p>
+    <h1>Good help is<br><em>close by.</em></h1>
+    <p class="lede">Book trusted cleaners, plumbers, electricians and more from your neighbourhood — with clear prices and easy scheduling.</p>
+    <form class="search" method="get" role="search">
+      <div class="search-field">
+        <label for="search-q">What do you need?</label>
+        <div class="search-input">
+          {% include "marketplace/_icon.html" with name="search" %}
+          <input id="search-q" name="q" value="{{ q }}" placeholder="e.g. deep cleaning" aria-label="Keyword">
+        </div>
+      </div>
+      <div class="search-field">
+        <label for="search-city">Where?</label>
+        <div class="search-input">
+          {% include "marketplace/_icon.html" with name="pin" %}
+          <input id="search-city" name="city" value="{{ city }}" placeholder="Your city" aria-label="City">
+        </div>
+      </div>
+      {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+      <button class="btn search-submit" type="submit">Search {% include "marketplace/_icon.html" with name="arrow-right" %}</button>
+    </form>
+    <ul class="trust-list" aria-label="Why NearHand">
+      <li>{% include "marketplace/_icon.html" with name="check" %}<span>Clear upfront prices</span></li>
+      <li>{% include "marketplace/_icon.html" with name="check" %}<span>Book around your day</span></li>
+      <li>{% include "marketplace/_icon.html" with name="check" %}<span>Local providers</span></li>
+    </ul>
+  </div>
+
+  <div class="hero-art" aria-hidden="true">
+    <div class="hero-board">
+      <div class="board-card board-cleaning">
+        <div class="board-top">
+          <span class="board-icon">{% include "marketplace/_icon.html" with name="cleaning" %}</span>
+          <span class="board-tag">Home care</span>
+        </div>
+        <div class="board-copy"><strong>Cleaning</strong><span>Fresh space, less fuss.</span></div>
+      </div>
+      <div class="board-card board-electrical">
+        <div class="board-top">
+          <span class="board-icon">{% include "marketplace/_icon.html" with name="electrical" %}</span>
+          <span class="board-tag">Quick fix</span>
+        </div>
+        <div class="board-copy"><strong>Electrical</strong><span>Small fixes, done right.</span></div>
+      </div>
+      <div class="board-card board-beauty">
+        <div class="board-top">
+          <span class="board-icon">{% include "marketplace/_icon.html" with name="beauty" %}</span>
+          <span class="board-tag">Self care</span>
+        </div>
+        <div class="board-copy"><strong>Beauty</strong><span>Feel good at home.</span></div>
+      </div>
+      <div class="board-note">
+        <span class="note-pin">{% include "marketplace/_icon.html" with name="pin" %}</span>
+        <div><strong>Close to home</strong><span>Help in your neighbourhood</span></div>
+      </div>
+    </div>
+  </div>
 </section>
-<form class="search" method="get" role="search">
-  <input name="q" value="{{ q }}" placeholder="What do you need?" aria-label="Keyword">
-  <input name="city" value="{{ city }}" placeholder="City" aria-label="City">
-  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
-  <button class="btn" aria-label="Search">{% include "marketplace/_icon.html" with name="search" %}</button>
-</form>
-<nav class="chips" aria-label="Categories">
-  <a class="chip {% if not category %}active{% endif %}" href="?q={{ q|urlencode }}&city={{ city|urlencode }}">All <small>{{ total }}</small></a>
-  {% for value, label, count in chips %}
-    <a class="chip {% if value == category %}active{% endif %}" href="?q={{ q|urlencode }}&city={{ city|urlencode }}&category={{ value }}">{{ label }} <small>{{ count }}</small></a>
-  {% endfor %}
-</nav>
-<div class="grid">
-  {% for service in page %}
-    <a class="tile" href="{% url 'service_detail' service.pk %}">
-      <div class="art {{ service.category }}">
-        {% include "marketplace/_icon.html" with name=service.category %}
-        <span class="badge">{{ service.get_category_display }}</span>
-      </div>
-      <div class="tile-body">
-        <h2>{{ service.title }}</h2>
-        <p class="muted">{{ service.city }} · {{ service.duration_minutes }} min</p>
-        <p class="price">₦{{ service.price|intcomma }}</p>
-      </div>
+
+<section class="browse" aria-labelledby="browse-title">
+  <div class="section-head" data-reveal>
+    <div>
+      <p class="section-kicker">Browse</p>
+      <h2 id="browse-title">What do you need help with?</h2>
+    </div>
+  </div>
+  <nav class="category-rail" aria-label="Categories" data-reveal>
+    <a class="category-chip {% if not category %}active{% endif %}" href="?q={{ q|urlencode }}&city={{ city|urlencode }}" {% if not category %}aria-current="page"{% endif %}>
+      <span class="chip-icon">{% include "marketplace/_icon.html" with name="grid" %}</span>
+      <span>All services</span>
+      <span class="chip-count">{{ total }}</span>
     </a>
-  {% empty %}
-    <div class="empty"><h2>No services found</h2><p>Try another word, city or category.</p></div>
-  {% endfor %}
-</div>
-<p class="pager">
-  {% if page.has_previous %}<a class="btn ghost" href="?{{ query }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
-  {% if page.has_next %}<a class="btn ghost" href="?{{ query }}&page={{ page.next_page_number }}">Next</a>{% endif %}
-</p>
+    {% for value, label, count in chips %}
+      <a class="category-chip {% if value == category %}active{% endif %}" href="?q={{ q|urlencode }}&city={{ city|urlencode }}&category={{ value }}" {% if value == category %}aria-current="page"{% endif %}>
+        <span class="chip-icon">{% include "marketplace/_icon.html" with name=value %}</span>
+        <span>{{ label }}</span>
+        <span class="chip-count">{{ count }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+</section>
+
+<section class="results" aria-labelledby="results-title">
+  <div class="section-head" data-reveal>
+    <div>
+      <p class="section-kicker">{% if q or city %}Search results{% else %}Nearby favourites{% endif %}</p>
+      <h2 id="results-title">{% if q or city %}Services matching your search{% else %}Services close to you{% endif %}</h2>
+    </div>
+    <p class="result-count"><strong>{{ page.paginator.count }}</strong> service{{ page.paginator.count|pluralize }}</p>
+  </div>
+
+  {% if q or city %}
+    <div class="active-filters">
+      <span>Filtered by</span>
+      {% if q %}<span class="filter-pill">“{{ q }}”</span>{% endif %}
+      {% if city %}<span class="filter-pill">{% include "marketplace/_icon.html" with name="pin" %}{{ city }}</span>{% endif %}
+      <a href="{% url 'home' %}">Reset</a>
+    </div>
+  {% endif %}
+
+  <div class="grid">
+    {% for service in page %}
+      <a class="tile" href="{% url 'service_detail' service.pk %}" data-reveal>
+        <div class="photo cat-{{ service.category }}">
+          <span class="photo-badge">{{ service.get_category_display }}</span>
+          <span class="photo-icon">{% include "marketplace/_icon.html" with name=service.category %}</span>
+        </div>
+        <div class="tile-body">
+          <h2>{{ service.title }}</h2>
+          <p class="tile-meta">
+            <span>{% include "marketplace/_icon.html" with name="pin" %}{{ service.city }}</span>
+            <span class="meta-dot"></span>
+            <span>{% include "marketplace/_icon.html" with name="clock" %}{{ service.duration_label }}</span>
+          </p>
+          <p class="price">₦{{ service.price|intcomma }}</p>
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty" data-reveal>
+        <span class="empty-icon">{% include "marketplace/_icon.html" with name="search" %}</span>
+        <h2>No services found</h2>
+        <p>Try another word, city or category.</p>
+        <a class="btn ghost" href="{% url 'home' %}">Clear filters</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page.has_previous or page.has_next %}
+    <nav class="pager" aria-label="Pagination" data-reveal>
+      {% if page.has_previous %}<a class="btn ghost small" href="?{% if query %}{{ query }}&{% endif %}page={{ page.previous_page_number }}">{% include "marketplace/_icon.html" with name="arrow-left" %}Previous</a>{% endif %}
+      {% if page.has_next %}<a class="btn ghost small" href="?{% if query %}{{ query }}&{% endif %}page={{ page.next_page_number }}">Next{% include "marketplace/_icon.html" with name="arrow-right" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
 {% endblock %}
