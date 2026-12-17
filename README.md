@@ -12,9 +12,9 @@ This is a personal portfolio project.
 
 ## Run locally
     python -m venv .venv
-    source .venv/bin/activate        # Windows: .venv\Scripts\activate
+    source .venv/bin/activate
     pip install -r requirements.txt
-    export DJANGO_DEBUG=1            # PowerShell: $env:DJANGO_DEBUG="1"
+    export DJANGO_DEBUG=1
     python manage.py makemigrations marketplace
     python manage.py migrate
     python manage.py seed_demo
