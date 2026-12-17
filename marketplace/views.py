@@ -3,7 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -26,11 +26,13 @@ def home(request):
         services = services.filter(city__icontains=city)
     if category:
         services = services.filter(category=category)
+    counts = dict(Service.objects.filter(is_active=True).order_by().values_list("category").annotate(Count("pk")))
+    chips = [(value, label, counts.get(value, 0)) for value, label in Service.Category.choices]
     params = request.GET.copy()
     params.pop("page", None)
     return render(request, "marketplace/home.html", {
         "page": Paginator(services, 9).get_page(request.GET.get("page")),
-        "categories": Service.Category.choices,
+        "chips": chips, "total": sum(counts.values()),
         "q": q, "city": city, "category": category, "query": params.urlencode(),
     })
 

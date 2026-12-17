@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · NearHand{% endblock %}
+{% block content %}
+<div class="empty">
+  <div class="bubble">{% include "marketplace/_icon.html" with name=icon %}</div>
+  <h1>{{ title }}</h1>
+  <p>Coming soon.</p>
+  <a class="btn" href="{% url 'home' %}">Explore services</a>
+</div>
+{% endblock %}

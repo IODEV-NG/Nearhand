@@ -1,22 +1,58 @@
 {% extends "base.html" %}
+{% load humanize %}
 {% load static %}
 {% block title %}{{ service.title }} · NearHand{% endblock %}
+{% block body_class %}detail-page{% endblock %}
 {% block content %}
-<small>{{ service.get_category_display }} · {{ service.city }}</small>
-<h1>{{ service.title }}</h1>
-<p>By {{ service.provider.username }} · ₦{{ service.price }} · {{ service.duration_minutes }} min</p>
-<p>{{ service.description|linebreaksbr }}</p>
-{% if user.is_provider %}
-  <p class="notice">Log in with a customer account to book.</p>
-{% elif user.is_authenticated %}
-  <h2>Request a booking</h2>
-  <form class="stack" method="post" id="booking" data-slots="{% url 'slots' service.pk %}">
-    {% csrf_token %}{{ form.as_p }}
-    <p id="slot-status" role="status"></p>
-    <button>Send request</button>
-  </form>
-  <script src="{% static 'booking.js' %}"></script>
-{% else %}
-  <p><a href="{% url 'login' %}?next={{ request.path }}">Log in to book</a></p>
+<a class="back" href="{% url 'home' %}">← All services</a>
+<div class="detail">
+  <article>
+    <div class="art hero {{ service.category }}">
+      {% include "marketplace/_icon.html" with name=service.category %}
+      <span class="badge">{{ service.get_category_display }}</span>
+    </div>
+    <h1>{{ service.title }}</h1>
+    <p class="muted">{{ service.city }} · By {{ service.provider.username }}</p>
+    <div class="facts">
+      <div><small>Price</small><strong>₦{{ service.price|intcomma }}</strong></div>
+      <div><small>Duration</small><strong>{{ service.duration_minutes }} min</strong></div>
+      <div><small>Hours</small><strong>8am–6pm</strong></div>
+    </div>
+    <h2>About</h2>
+    <p>{{ service.description|linebreaksbr }}</p>
+  </article>
+
+  <aside class="panel" id="book">
+    <h2>Book this service</h2>
+    {% if user.is_provider %}
+      <p class="notice">Log in with a customer account to book.</p>
+    {% elif user.is_authenticated %}
+      <form class="stack" method="post" id="booking" data-slots="{% url 'slots' service.pk %}">
+        {% csrf_token %}{{ form.non_field_errors }}
+        <label for="{{ form.date.id_for_label }}">Date</label>
+        <div class="days" id="days"></div>
+        {{ form.date }}{{ form.date.errors }}
+        <label for="{{ form.time.id_for_label }}">Time</label>
+        <div class="times" id="times"></div>
+        {{ form.time }}{{ form.time.errors }}
+        <p id="slot-status" class="muted" role="status"></p>
+        <label for="{{ form.address.id_for_label }}">Address</label>
+        {{ form.address }}{{ form.address.errors }}
+        <label for="{{ form.note.id_for_label }}">Note (optional)</label>
+        {{ form.note }}{{ form.note.errors }}
+        <button class="btn block">Send request</button>
+      </form>
+      <script src="{% static 'booking.js' %}"></script>
+    {% else %}
+      <p class="muted">Log in to pick a date and time.</p>
+      <a class="btn block" href="{% url 'login' %}?next={{ request.path }}">Log in to book</a>
+    {% endif %}
+  </aside>
+</div>
+{% if not user.is_provider %}
+  <div class="bookbar">
+    <div><small>Price</small><strong>₦{{ service.price|intcomma }}</strong></div>
+    <a class="btn" href="#book">Book now</a>
+  </div>
 {% endif %}
 {% endblock %}

@@ -1,28 +1,41 @@
 {% extends "base.html" %}
+{% load humanize %}
 {% block content %}
-<h1>Find trusted help nearby</h1>
-<form class="search" method="get">
+<section class="intro">
+  <h1>Good help,<br><em>close to home.</em></h1>
+  <p>Book trusted local services in a few taps.</p>
+</section>
+<form class="search" method="get" role="search">
   <input name="q" value="{{ q }}" placeholder="What do you need?" aria-label="Keyword">
   <input name="city" value="{{ city }}" placeholder="City" aria-label="City">
-  <select name="category" aria-label="Category">
-    <option value="">All categories</option>
-    {% for value, label in categories %}<option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
-  </select>
-  <button>Search</button>
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <button class="btn" aria-label="Search">{% include "marketplace/_icon.html" with name="search" %}</button>
 </form>
+<nav class="chips" aria-label="Categories">
+  <a class="chip {% if not category %}active{% endif %}" href="?q={{ q|urlencode }}&city={{ city|urlencode }}">All <small>{{ total }}</small></a>
+  {% for value, label, count in chips %}
+    <a class="chip {% if value == category %}active{% endif %}" href="?q={{ q|urlencode }}&city={{ city|urlencode }}&category={{ value }}">{{ label }} <small>{{ count }}</small></a>
+  {% endfor %}
+</nav>
 <div class="grid">
   {% for service in page %}
-    <a class="card" href="{% url 'service_detail' service.pk %}">
-      <small>{{ service.get_category_display }} · {{ service.city }}</small>
-      <h2>{{ service.title }}</h2>
-      <p>₦{{ service.price }} · {{ service.duration_minutes }} min</p>
+    <a class="tile" href="{% url 'service_detail' service.pk %}">
+      <div class="art {{ service.category }}">
+        {% include "marketplace/_icon.html" with name=service.category %}
+        <span class="badge">{{ service.get_category_display }}</span>
+      </div>
+      <div class="tile-body">
+        <h2>{{ service.title }}</h2>
+        <p class="muted">{{ service.city }} · {{ service.duration_minutes }} min</p>
+        <p class="price">₦{{ service.price|intcomma }}</p>
+      </div>
     </a>
   {% empty %}
-    <p>No services match your search.</p>
+    <div class="empty"><h2>No services found</h2><p>Try another word, city or category.</p></div>
   {% endfor %}
 </div>
-<p>
-  {% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
-  {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+<p class="pager">
+  {% if page.has_previous %}<a class="btn ghost" href="?{{ query }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  {% if page.has_next %}<a class="btn ghost" href="?{{ query }}&page={{ page.next_page_number }}">Next</a>{% endif %}
 </p>
 {% endblock %}
