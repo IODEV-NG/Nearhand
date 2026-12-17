@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+{% if user.is_provider %}
+  <h1>Your services</h1>
+  <p><a class="button" href="{% url 'service_new' %}">Add a service</a></p>
+  <ul>
+    {% for service in services %}
+      <li>{{ service.title }}{% if not service.is_active %} (hidden){% endif %} · <a href="{% url 'service_edit' service.pk %}">Edit</a></li>
+    {% empty %}<li>No services yet.</li>{% endfor %}
+  </ul>
+  <h2>Booking requests</h2>
+{% else %}
+  <h1>Your bookings</h1>
+{% endif %}
+{% for b in bookings %}
+  <article class="card">
+    <h3>{{ b.service.title }} <span class="status {{ b.status }}">{{ b.get_status_display }}</span></h3>
+    <p>{{ b.start|date:"D j M, H:i" }} · {{ b.address }}</p>
+    <p>{% if user.is_provider %}Customer: {{ b.customer.username }}{% else %}Provider: {{ b.service.provider.username }}{% endif %}</p>
+    {% if b.note %}<p>{{ b.note }}</p>{% endif %}
+    <div class="actions">
+      {% if user.is_provider %}
+        {% if b.status == "pending" %}
+          <form method="post" action="{% url 'booking_action' b.pk 'accept' %}">{% csrf_token %}<button>Accept</button></form>
+          <form method="post" action="{% url 'booking_action' b.pk 'decline' %}">{% csrf_token %}<button class="secondary">Decline</button></form>
+        {% elif b.status == "accepted" and b.end <= now %}
+          <form method="post" action="{% url 'booking_action' b.pk 'complete' %}">{% csrf_token %}<button>Mark completed</button></form>
+        {% endif %}
+      {% elif b.start > now %}
+        {% if b.status == "pending" or b.status == "accepted" %}
+          <form method="post" action="{% url 'booking_action' b.pk 'cancel' %}">{% csrf_token %}<button class="secondary">Cancel</button></form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+{% empty %}
+  <p>No bookings yet.</p>
+{% endfor %}
+{% endblock %}

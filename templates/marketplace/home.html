@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Find trusted help nearby</h1>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="What do you need?" aria-label="Keyword">
+  <input name="city" value="{{ city }}" placeholder="City" aria-label="City">
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for value, label in categories %}<option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button>Search</button>
+</form>
+<div class="grid">
+  {% for service in page %}
+    <a class="card" href="{% url 'service_detail' service.pk %}">
+      <small>{{ service.get_category_display }} · {{ service.city }}</small>
+      <h2>{{ service.title }}</h2>
+      <p>₦{{ service.price }} · {{ service.duration_minutes }} min</p>
+    </a>
+  {% empty %}
+    <p>No services match your search.</p>
+  {% endfor %}
+</div>
+<p>
+  {% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+</p>
+{% endblock %}
